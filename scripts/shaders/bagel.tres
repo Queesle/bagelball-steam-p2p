@@ -1,0 +1,99 @@
+[gd_resource type="VisualShader" load_steps=10 format=3 uid="uid://cdvkxyk7te457"]
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_vg3s3"]
+output_port_for_preview = 0
+parameter_name = "BagelColor"
+default_value_enabled = true
+default_value = Color(0.764706, 0.584314, 0.286275, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_lqtu3"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_7rdlf"]
+seamless = true
+noise = SubResource("FastNoiseLite_lqtu3")
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_to7pe"]
+texture = SubResource("NoiseTexture2D_7rdlf")
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_8woyi"]
+default_input_values = [0, Quaternion(0, 0, 0, 0), 1, Quaternion(0, 0, 0, 0)]
+op_type = 2
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_fxdlb"]
+default_input_values = [0, Quaternion(0, 0, 0, 0), 1, Quaternion(0, 0, 0, 0)]
+op_type = 2
+operator = 2
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="VisualShaderNodeFloatParameter_me1xv"]
+parameter_name = "noise_strenth"
+default_value_enabled = true
+default_value = 0.2
+
+[sub_resource type="VisualShaderNodeFloatConstant" id="VisualShaderNodeFloatConstant_ji51w"]
+
+[sub_resource type="VisualShaderNodeFloatFunc" id="VisualShaderNodeFloatFunc_t4wub"]
+function = 31
+
+[resource]
+code = "shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
+
+uniform vec4 BagelColor : source_color = vec4(0.764706, 0.584314, 0.286275, 1.000000);
+uniform sampler2D tex_frg_3;
+uniform float noise_strenth = 0.20000000298023;
+
+
+
+void fragment() {
+// ColorParameter:2
+	vec4 n_out2p0 = BagelColor;
+
+
+// Texture2D:3
+	vec4 n_out3p0 = texture(tex_frg_3, UV);
+
+
+// FloatParameter:6
+	float n_out6p0 = noise_strenth;
+
+
+// VectorOp:5
+	vec4 n_out5p0 = n_out3p0 * vec4(n_out6p0);
+
+
+// VectorOp:4
+	vec4 n_out4p0 = n_out2p0 + n_out5p0;
+
+
+// FloatConstant:7
+	float n_out7p0 = 0.000000;
+
+
+// FloatFunc:8
+	float n_out8p0 = 1.0 - n_out5p0.x;
+
+
+// Output:0
+	ALBEDO = vec3(n_out4p0.xyz);
+	METALLIC = n_out7p0;
+	ROUGHNESS = n_out8p0;
+
+
+}
+"
+graph_offset = Vector2(-523.29, -93.1036)
+nodes/fragment/2/node = SubResource("VisualShaderNodeColorParameter_vg3s3")
+nodes/fragment/2/position = Vector2(-660, -180)
+nodes/fragment/3/node = SubResource("VisualShaderNodeTexture_to7pe")
+nodes/fragment/3/position = Vector2(-1140, 260)
+nodes/fragment/4/node = SubResource("VisualShaderNodeVectorOp_8woyi")
+nodes/fragment/4/position = Vector2(120, 100)
+nodes/fragment/5/node = SubResource("VisualShaderNodeVectorOp_fxdlb")
+nodes/fragment/5/position = Vector2(-260, 280)
+nodes/fragment/6/node = SubResource("VisualShaderNodeFloatParameter_me1xv")
+nodes/fragment/6/position = Vector2(-780, 540)
+nodes/fragment/7/node = SubResource("VisualShaderNodeFloatConstant_ji51w")
+nodes/fragment/7/position = Vector2(140, 300)
+nodes/fragment/8/node = SubResource("VisualShaderNodeFloatFunc_t4wub")
+nodes/fragment/8/position = Vector2(160, 400)
+nodes/fragment/connections = PackedInt32Array(2, 0, 4, 0, 4, 0, 0, 0, 3, 0, 5, 0, 6, 0, 5, 1, 5, 0, 4, 1, 7, 0, 0, 2, 5, 0, 8, 0, 8, 0, 0, 3)
